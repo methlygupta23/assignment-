@@ -1,13 +1,27 @@
 import { getEnv } from './config/env';
+import { connectDb, disconnectDb } from './config/db';
 import { createApp } from './app';
 
 async function bootstrap(): Promise<void> {
   const env = getEnv();
-  const app = createApp();
+  await connectDb(env.MONGODB_URI);
+  console.log('[server] Connected to MongoDB');
 
-  app.listen(env.PORT, () => {
+  const app = createApp();
+  const server = app.listen(env.PORT, () => {
     console.log(`[server] Listening on port ${env.PORT} (${env.NODE_ENV})`);
   });
+
+  const shutdown = async (signal: string) => {
+    console.log(`[server] Received ${signal}, shutting down gracefully...`);
+    server.close(async () => {
+      await disconnectDb();
+      process.exit(0);
+    });
+  };
+
+  process.on('SIGINT', () => void shutdown('SIGINT'));
+  process.on('SIGTERM', () => void shutdown('SIGTERM'));
 }
 
 bootstrap().catch((err: unknown) => {

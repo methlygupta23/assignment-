@@ -4,6 +4,7 @@ import cors from 'cors';
 import compression from 'compression';
 import morgan from 'morgan';
 import { getEnv } from './config/env';
+import healthRoutes from './routes/health.routes';
 import { notFoundHandler } from './middleware/notFound';
 import { errorHandler } from './middleware/errorHandler';
 
@@ -46,6 +47,8 @@ export function createApp(): Express {
       health: '/api/health'
     });
   });
+
+  app.use('/api/health', healthRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
