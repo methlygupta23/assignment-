@@ -7,6 +7,7 @@ import { getEnv } from './config/env';
 import healthRoutes from './routes/health.routes';
 import authRoutes from './routes/auth.routes';
 import analysesRoutes from './routes/analyses.routes';
+import { mountSwaggerDocs } from './docs/swagger';
 import { createApiLimiter } from './middleware/rateLimit';
 import { notFoundHandler } from './middleware/notFound';
 import { errorHandler } from './middleware/errorHandler';
@@ -50,6 +51,8 @@ export function createApp(): Express {
       health: '/api/health'
     });
   });
+
+  mountSwaggerDocs(app);
 
   app.use('/api', createApiLimiter());
   app.use('/api/health', healthRoutes);
