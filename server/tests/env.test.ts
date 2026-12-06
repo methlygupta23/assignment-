@@ -10,13 +10,13 @@ describe('loadEnv', () => {
     JWT_EXPIRES_IN: '24h',
     CLIENT_ORIGIN: 'http://localhost:5173',
     GEMINI_API_KEY: 'test-gemini-key',
-    GEMINI_MODEL: 'gemini-flash-latest'
+    GEMINI_MODEL: 'gemini-3.5-flash-lite'
   };
 
   it('parses valid environment variables with defaults', () => {
     const parsed = loadEnv(validEnv);
     expect(parsed.PORT).toBe(4000);
-    expect(parsed.GEMINI_MODEL).toBe('gemini-flash-latest');
+    expect(parsed.GEMINI_MODEL).toBe('gemini-3.5-flash-lite');
   });
 
   it('fails fast when JWT_SECRET is too short', () => {

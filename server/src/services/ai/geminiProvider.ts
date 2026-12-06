@@ -22,36 +22,58 @@ function isAbortOrTimeoutError(err: unknown, signal?: AbortSignal): boolean {
   if (signal?.aborted) {
     return true;
   }
+  if (err && typeof err === 'object') {
+    const status = (err as { status?: unknown; code?: unknown }).status ?? (err as { code?: unknown }).code;
+    if (status === 504 || status === 'DEADLINE_EXCEEDED') {
+      return true;
+    }
+  }
   if (err instanceof Error) {
     return (
       err.name === 'AbortError' ||
-      /timed out|headers timeout|connect timeout|request timeout/i.test(err.message)
+      /timed out|headers timeout|connect timeout|request timeout|deadline_exceeded|deadline expired/i.test(
+        err.message
+      )
     );
   }
   return false;
 }
 
-function isQuotaOrRateLimitError(err: unknown): boolean {
+function isUnavailableOrRateLimitError(err: unknown): boolean {
   if (!err || typeof err !== 'object') {
     return false;
   }
   const maybeStatus =
     (err as { status?: unknown; code?: unknown }).status ??
     (err as { code?: unknown }).code;
-  if (maybeStatus === 429 || maybeStatus === 'RESOURCE_EXHAUSTED') {
+  if (
+    maybeStatus === 429 ||
+    maybeStatus === 503 ||
+    maybeStatus === 'RESOURCE_EXHAUSTED' ||
+    maybeStatus === 'UNAVAILABLE'
+  ) {
     return true;
   }
   const msg = err instanceof Error ? err.message : String(err);
-  return /429|resource_exhausted|quota|rate limit/i.test(msg);
+  return /429|503|resource_exhausted|unavailable|quota|rate limit|high demand/i.test(msg);
 }
 
 function isThinkingUnsupportedError(err: unknown): boolean {
+  if (err && typeof err === 'object') {
+    const status = (err as { status?: unknown; code?: unknown }).status ?? (err as { code?: unknown }).code;
+    if (status === 400 || status === 'INVALID_ARGUMENT') {
+      return true;
+    }
+  }
   const msg = err instanceof Error ? err.message : String(err);
-  return /thinking/i.test(msg) && /not supported|invalid|unknown/i.test(msg);
+  return (
+    (/thinking/i.test(msg) && /not supported|invalid|unknown/i.test(msg)) ||
+    /INVALID_ARGUMENT/i.test(msg)
+  );
 }
 
 function shouldDisableThinking(model: string): boolean {
-  return /2\.5|gemini-3|latest/i.test(model);
+  return /^gemini-2\.5-flash(?!-lite)/i.test(model);
 }
 
 export class GeminiProvider implements AiProvider {
@@ -163,10 +185,10 @@ export class GeminiProvider implements AiProvider {
         );
         throw ApiError.gatewayTimeout('AI analysis timed out. Please try again.');
       }
-      if (isQuotaOrRateLimitError(err)) {
-        console.warn(`[ai] Gemini quota/rate-limit hit after ${elapsed}ms`);
+      if (isUnavailableOrRateLimitError(err)) {
+        console.warn(`[ai] Gemini unavailable or rate-limited after ${elapsed}ms`);
         throw ApiError.serviceUnavailable(
-          'AI provider rate limit reached. Please try again shortly.'
+          'AI provider is temporarily busy or rate-limited. Please try again shortly.'
         );
       }
 

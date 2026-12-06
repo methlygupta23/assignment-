@@ -17,7 +17,7 @@ const envSchema = z.object({
   GEMINI_API_KEY: z
     .string({ required_error: 'GEMINI_API_KEY is required' })
     .min(1, 'GEMINI_API_KEY cannot be empty'),
-  GEMINI_MODEL: z.string().min(1).default('gemini-flash-latest'),
+  GEMINI_MODEL: z.string().min(1).default('gemini-3.5-flash-lite'),
   SEED_DEMO_PASSWORD: z.string().optional()
 });
 

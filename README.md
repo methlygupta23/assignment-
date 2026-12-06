@@ -152,7 +152,7 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 | `JWT_EXPIRES_IN` | No | `24h` | Token lifetime |
 | `CLIENT_ORIGIN` | No | `http://localhost:5173` | Comma-separated allowed CORS origins |
 | `GEMINI_API_KEY` | Yes | — | Google AI Studio API key |
-| `GEMINI_MODEL` | No | `gemini-flash-latest` | Free-tier Gemini Flash model identifier |
+| `GEMINI_MODEL` | No | `gemini-3.5-flash-lite` | Free-tier Gemini Flash model identifier |
 | `SEED_DEMO_PASSWORD` | Seed only | — | Password used when running `npm run seed` (min 8 chars) |
 
 #### Client Environment Variables (`client/.env`)

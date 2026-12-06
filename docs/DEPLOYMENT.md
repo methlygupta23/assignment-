@@ -19,7 +19,7 @@ This guide walks through deploying **Lexicon** completely on free tiers using **
 ## 2. Google Gemini API Key
 
 1. Open [Google AI Studio](https://aistudio.google.com/) and create an API key.
-2. Note the model identifier to use in `GEMINI_MODEL` (default: `gemini-flash-latest`).
+2. Note the model identifier to use in `GEMINI_MODEL` (default: `gemini-3.5-flash-lite`).
 
 ---
 
@@ -41,7 +41,7 @@ You can deploy via the committed [`render.yaml`](../render.yaml) Blueprint or ma
    - `JWT_SECRET` = *(generate a 96-char hex string via `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`, min 32 chars)*
    - `JWT_EXPIRES_IN` = `24h`
    - `GEMINI_API_KEY` = *(your Google AI Studio key)*
-   - `GEMINI_MODEL` = `gemini-flash-latest`
+   - `GEMINI_MODEL` = `gemini-3.5-flash-lite`
    - `CLIENT_ORIGIN` = `http://localhost:5173` *(temporary until Vercel URL is created in Step 4)*
 4. Deploy and wait for `GET https://<your-render-service>.onrender.com/api/health` to return `200 {"status":"ok","db":"up"}`.
 

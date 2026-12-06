@@ -15,7 +15,7 @@ export async function startTestDb(): Promise<string> {
   process.env.JWT_EXPIRES_IN = '24h';
   process.env.CLIENT_ORIGIN = 'http://localhost:5173';
   process.env.GEMINI_API_KEY = 'test-gemini-api-key';
-  process.env.GEMINI_MODEL = 'gemini-flash-latest';
+  process.env.GEMINI_MODEL = 'gemini-3.5-flash-lite';
   resetEnvCacheForTests();
 
   mongoose.set('strictQuery', true);
