@@ -7,6 +7,8 @@ dist/
 */dist/
 build/
 coverage/
+*.tsbuildinfo
+*/*.tsbuildinfo
 
 # Environment variables
 .env
