@@ -220,7 +220,9 @@ export function FloatingNav() {
       <div
         className={cn(
           'md:hidden fixed inset-0 bg-background z-40 transition-all duration-500',
-          mobileOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+          mobileOpen
+            ? 'opacity-100 pointer-events-auto visible'
+            : 'opacity-0 pointer-events-none invisible'
         )}
         aria-hidden={!mobileOpen}
       >

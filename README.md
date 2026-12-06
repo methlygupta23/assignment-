@@ -10,6 +10,20 @@ Lexicon is a full-stack web application where an authenticated user submits **ex
 
 ---
 
+## Screenshots
+
+| Landing (Editorial Hero) | 10-Text Analysis Workspace |
+|---|---|
+| ![Lexicon Landing](./docs/screenshots/01-landing-desktop.png) | ![Lexicon Analyze Workspace](./docs/screenshots/05-analyze-valid.png) |
+
+| Combined Analysis & Accordion | Archive History |
+|---|---|
+| ![Lexicon Analysis Result](./docs/screenshots/07-result-detail.png) | ![Lexicon History](./docs/screenshots/08-history-with-data.png) |
+
+All captured desktop, mobile, empty, analyzing, error, and Swagger UI screenshots live in [`docs/screenshots/`](./docs/screenshots/).
+
+---
+
 ## Features
 
 - **Editorial Monochrome UI:** Light-only warm off-white palette (`Instrument Serif`, `Instrument Sans`, `JetBrains Mono`), floating scroll-reactive navigation, hairline grids, pill CTAs, and reduced-motion support.
