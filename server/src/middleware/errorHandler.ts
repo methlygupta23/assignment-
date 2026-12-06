@@ -37,10 +37,16 @@ export function errorHandler(
   }
 
   if (err instanceof ZodError) {
-    const details: ErrorDetail[] = err.issues.map((issue) => ({
-      path: issue.path.join('.'),
-      message: issue.message
-    }));
+    const details: ErrorDetail[] = err.issues.map((issue) => {
+      const rawPath = issue.path.join('.');
+      const path = rawPath.replace(/^(body|query|params)\./, '');
+      const textMatch = /^texts\.(\d+)$/.exec(path);
+      return {
+        path,
+        ...(textMatch ? { index: Number(textMatch[1]) } : {}),
+        message: issue.message
+      };
+    });
     res.status(400).json({
       error: {
         code: 'VALIDATION_ERROR',
