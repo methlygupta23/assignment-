@@ -212,8 +212,8 @@ export default function Analyze() {
           <AnalyzingOverlay />
         ) : (
           <form onSubmit={handleFormSubmit} className="space-y-8" noValidate>
-            <div className="sticky top-20 z-30 bg-background/85 backdrop-blur-xl border-y border-foreground/10 py-4 -mx-6 px-6 lg:-mx-12 lg:px-12">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="sticky top-20 z-30 bg-background/85 backdrop-blur-xl border-y border-foreground/10 py-3 sm:py-4 -mx-6 px-6 lg:-mx-12 lg:px-12">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
                 <div className="flex items-center gap-4">
                   <span className="font-mono text-sm text-foreground" aria-live="polite">
                     {readyCount} of 10 ready
@@ -221,13 +221,13 @@ export default function Analyze() {
                   <Progress value={readyCount * 10} className="h-1.5 w-36 sm:w-56" />
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
                     onClick={handleFillSample}
-                    className="rounded-full border-foreground/20 hover:bg-foreground/5 h-10 px-4 text-xs sm:text-sm"
+                    className="rounded-full border-foreground/20 hover:bg-foreground/5 min-h-[44px] sm:min-h-0 sm:h-10 px-4 text-xs sm:text-sm"
                   >
                     <Sparkles className="w-3.5 h-3.5 mr-1.5" />
                     Fill with sample text
@@ -240,7 +240,7 @@ export default function Analyze() {
                         variant="outline"
                         size="sm"
                         disabled={!hasAnyContent}
-                        className="rounded-full border-foreground/20 hover:bg-foreground/5 h-10 px-4 text-xs sm:text-sm"
+                        className="rounded-full border-foreground/20 hover:bg-foreground/5 min-h-[44px] sm:min-h-0 sm:h-10 px-4 text-xs sm:text-sm"
                       >
                         <Eraser className="w-3.5 h-3.5 mr-1.5" />
                         Clear all
@@ -269,7 +269,7 @@ export default function Analyze() {
                     <Button
                       type="submit"
                       size="sm"
-                      className="bg-foreground hover:bg-foreground/90 text-background rounded-full h-10 px-6 text-sm group"
+                      className="bg-foreground hover:bg-foreground/90 text-background rounded-full min-h-[44px] sm:min-h-0 sm:h-10 px-6 text-sm group"
                     >
                       Analyze
                       <ArrowRight className="w-4 h-4 ml-1.5 transition-transform group-hover:translate-x-1" />
@@ -282,7 +282,7 @@ export default function Analyze() {
                             type="submit"
                             size="sm"
                             disabled
-                            className="bg-foreground text-background rounded-full h-10 px-6 text-sm"
+                            className="bg-foreground text-background rounded-full min-h-[44px] sm:min-h-0 sm:h-10 px-6 text-sm"
                           >
                             Analyze
                             <ArrowRight className="w-4 h-4 ml-1.5" />

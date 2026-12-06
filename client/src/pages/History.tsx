@@ -60,7 +60,7 @@ export default function History() {
           <Button
             asChild
             size="sm"
-            className="bg-foreground hover:bg-foreground/90 text-background rounded-full h-10 px-6 self-start sm:self-auto group"
+            className="bg-foreground hover:bg-foreground/90 text-background rounded-full min-h-[44px] sm:min-h-0 sm:h-10 px-6 self-start sm:self-auto group"
           >
             <Link to="/analyze">
               New analysis
@@ -125,7 +125,7 @@ export default function History() {
                   size="sm"
                   disabled={data.page <= 1}
                   onClick={() => goToPage(data.page - 1)}
-                  className="rounded-full border-foreground/20 hover:bg-foreground/5 h-10 px-4"
+                  className="rounded-full border-foreground/20 hover:bg-foreground/5 min-h-[44px] sm:min-h-0 sm:h-10 px-4"
                 >
                   <ArrowLeft className="w-3.5 h-3.5 mr-1.5" />
                   Previous
@@ -136,7 +136,7 @@ export default function History() {
                   size="sm"
                   disabled={data.page >= data.totalPages}
                   onClick={() => goToPage(data.page + 1)}
-                  className="rounded-full border-foreground/20 hover:bg-foreground/5 h-10 px-4"
+                  className="rounded-full border-foreground/20 hover:bg-foreground/5 min-h-[44px] sm:min-h-0 sm:h-10 px-4"
                 >
                   Next
                   <ArrowRight className="w-3.5 h-3.5 ml-1.5" />

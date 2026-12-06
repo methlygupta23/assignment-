@@ -53,7 +53,7 @@ export function AnalysisResult({ data }: AnalysisResultProps) {
             variant="outline"
             size="sm"
             onClick={handleCopy}
-            className="rounded-full border-foreground/20 hover:bg-foreground/5 h-9 px-4"
+            className="rounded-full border-foreground/20 hover:bg-foreground/5 min-h-[44px] sm:min-h-0 sm:h-9 px-4"
           >
             {copied ? (
               <>
@@ -71,14 +71,14 @@ export function AnalysisResult({ data }: AnalysisResultProps) {
             asChild
             variant="outline"
             size="sm"
-            className="rounded-full border-foreground/20 hover:bg-foreground/5 h-9 px-4"
+            className="rounded-full border-foreground/20 hover:bg-foreground/5 min-h-[44px] sm:min-h-0 sm:h-9 px-4"
           >
             <Link to="/history">History</Link>
           </Button>
           <Button
             asChild
             size="sm"
-            className="bg-foreground hover:bg-foreground/90 text-background rounded-full h-9 px-5 group"
+            className="bg-foreground hover:bg-foreground/90 text-background rounded-full min-h-[44px] sm:min-h-0 sm:h-9 px-5 group"
           >
             <Link to="/analyze">
               New analysis

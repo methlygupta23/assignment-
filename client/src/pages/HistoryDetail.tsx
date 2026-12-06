@@ -59,7 +59,7 @@ export default function HistoryDetail() {
             asChild
             variant="ghost"
             size="sm"
-            className="rounded-full -ml-3 text-muted-foreground hover:text-foreground h-10 px-4"
+            className="rounded-full -ml-3 text-muted-foreground hover:text-foreground min-h-[44px] sm:min-h-0 sm:h-10 px-4"
           >
             <Link to="/history">
               <ArrowLeft className="w-4 h-4 mr-1.5" />
