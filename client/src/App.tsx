@@ -1,25 +1,24 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
-
-function PlaceholderHome() {
-  return (
-    <main className="relative min-h-screen overflow-x-hidden noise-overlay flex items-center justify-center p-8">
-      <div className="max-w-xl text-center space-y-4">
-        <span className="inline-flex items-center gap-3 text-sm font-mono text-muted-foreground">
-          <span className="w-8 h-px bg-foreground/30" />
-          Lexicon
-        </span>
-        <h1 className="font-display text-5xl tracking-tight">Ten texts in. One sharp analysis out.</h1>
-      </div>
-    </main>
-  );
-}
+import { TooltipProvider } from '@/components/ui/tooltip';
+import { Toaster } from '@/components/ui/sonner';
+import { AuthProvider } from '@/lib/authContext';
+import { AppLayout } from '@/components/layout/AppLayout';
+import Landing from '@/pages/Landing';
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="*" element={<PlaceholderHome />} />
-      </Routes>
-    </BrowserRouter>
+    <TooltipProvider>
+      <AuthProvider>
+        <BrowserRouter>
+          <AppLayout>
+            <Routes>
+              <Route path="/" element={<Landing />} />
+              <Route path="*" element={<Landing />} />
+            </Routes>
+          </AppLayout>
+          <Toaster position="bottom-right" />
+        </BrowserRouter>
+      </AuthProvider>
+    </TooltipProvider>
   );
 }
