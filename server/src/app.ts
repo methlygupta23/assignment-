@@ -5,6 +5,8 @@ import compression from 'compression';
 import morgan from 'morgan';
 import { getEnv } from './config/env';
 import healthRoutes from './routes/health.routes';
+import authRoutes from './routes/auth.routes';
+import { createApiLimiter } from './middleware/rateLimit';
 import { notFoundHandler } from './middleware/notFound';
 import { errorHandler } from './middleware/errorHandler';
 
@@ -48,7 +50,9 @@ export function createApp(): Express {
     });
   });
 
+  app.use('/api', createApiLimiter());
   app.use('/api/health', healthRoutes);
+  app.use('/api/auth', authRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
