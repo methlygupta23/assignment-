@@ -8,7 +8,7 @@ import { ApiError } from '../utils/ApiError';
 import type { AiProvider } from './ai/aiProvider';
 import { GeminiProvider } from './ai/geminiProvider';
 
-const AI_TIMEOUT_MS = 30_000;
+const AI_TIMEOUT_MS = 45_000;
 
 export interface AnalysisTextDto {
   position: number;

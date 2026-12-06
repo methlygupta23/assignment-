@@ -23,7 +23,10 @@ function isAbortOrTimeoutError(err: unknown, signal?: AbortSignal): boolean {
     return true;
   }
   if (err instanceof Error) {
-    return err.name === 'AbortError' || /abort|timeout/i.test(err.message);
+    return (
+      err.name === 'AbortError' ||
+      /timed out|headers timeout|connect timeout|request timeout/i.test(err.message)
+    );
   }
   return false;
 }
@@ -32,12 +35,23 @@ function isQuotaOrRateLimitError(err: unknown): boolean {
   if (!err || typeof err !== 'object') {
     return false;
   }
-  const maybeStatus = (err as { status?: unknown; code?: unknown }).status ?? (err as { code?: unknown }).code;
+  const maybeStatus =
+    (err as { status?: unknown; code?: unknown }).status ??
+    (err as { code?: unknown }).code;
   if (maybeStatus === 429 || maybeStatus === 'RESOURCE_EXHAUSTED') {
     return true;
   }
   const msg = err instanceof Error ? err.message : String(err);
   return /429|resource_exhausted|quota|rate limit/i.test(msg);
+}
+
+function isThinkingUnsupportedError(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String(err);
+  return /thinking/i.test(msg) && /not supported|invalid|unknown/i.test(msg);
+}
+
+function shouldDisableThinking(model: string): boolean {
+  return /2\.5|gemini-3|latest/i.test(model);
 }
 
 export class GeminiProvider implements AiProvider {
@@ -46,7 +60,10 @@ export class GeminiProvider implements AiProvider {
 
   constructor(apiKey?: string, model?: string) {
     const env = getEnv();
-    this.client = new GoogleGenAI({ apiKey: apiKey ?? env.GEMINI_API_KEY });
+    this.client = new GoogleGenAI({
+      apiKey: apiKey ?? env.GEMINI_API_KEY,
+      httpOptions: { timeout: 45_000 }
+    });
     this.model = model ?? env.GEMINI_MODEL;
   }
 
@@ -63,22 +80,54 @@ export class GeminiProvider implements AiProvider {
     return this.generate(REWRITE_SYSTEM_INSTRUCTION, prompt, signal);
   }
 
+  private async callGenerateContent(
+    systemInstruction: string,
+    contents: string,
+    signal: AbortSignal | undefined,
+    disableThinking: boolean
+  ) {
+    return this.client.models.generateContent({
+      model: this.model,
+      contents,
+      config: {
+        systemInstruction,
+        temperature: 0.3,
+        maxOutputTokens: 512,
+        abortSignal: signal,
+        ...(disableThinking ? { thinkingConfig: { thinkingBudget: 0 } } : {})
+      }
+    });
+  }
+
   private async generate(
     systemInstruction: string,
     contents: string,
     signal?: AbortSignal
   ): Promise<AiAnalysisResult> {
+    const startedAt = Date.now();
     try {
-      const response = await this.client.models.generateContent({
-        model: this.model,
-        contents,
-        config: {
+      let response;
+      const tryDisableThinking = shouldDisableThinking(this.model);
+
+      try {
+        response = await this.callGenerateContent(
           systemInstruction,
-          temperature: 0.3,
-          maxOutputTokens: 200,
-          abortSignal: signal
+          contents,
+          signal,
+          tryDisableThinking
+        );
+      } catch (innerErr) {
+        if (tryDisableThinking && isThinkingUnsupportedError(innerErr)) {
+          response = await this.callGenerateContent(
+            systemInstruction,
+            contents,
+            signal,
+            false
+          );
+        } else {
+          throw innerErr;
         }
-      });
+      }
 
       const finishReason = response.candidates?.[0]?.finishReason;
       if (finishReason === 'SAFETY' || finishReason === 'PROHIBITED_CONTENT') {
@@ -90,8 +139,13 @@ export class GeminiProvider implements AiProvider {
 
       const text = response.text?.trim() ?? '';
       if (!text) {
+        console.warn('[ai] Gemini returned empty text (finishReason=%s)', finishReason);
         throw ApiError.badGateway('AI provider returned an empty response. Please try again.');
       }
+
+      console.info(
+        `[ai] Gemini response received in ${Date.now() - startedAt}ms (model=${this.model})`
+      );
 
       return {
         text,
@@ -101,18 +155,23 @@ export class GeminiProvider implements AiProvider {
       if (err instanceof ApiError) {
         throw err;
       }
+      const elapsed = Date.now() - startedAt;
       if (isAbortOrTimeoutError(err, signal)) {
-        throw ApiError.gatewayTimeout('AI analysis timed out after 30 seconds. Please try again.');
+        console.error(
+          `[ai] Gemini request timed out after ${elapsed}ms:`,
+          err instanceof Error ? err.message : 'Aborted'
+        );
+        throw ApiError.gatewayTimeout('AI analysis timed out. Please try again.');
       }
       if (isQuotaOrRateLimitError(err)) {
-        console.warn('[ai] Gemini quota/rate-limit hit');
+        console.warn(`[ai] Gemini quota/rate-limit hit after ${elapsed}ms`);
         throw ApiError.serviceUnavailable(
           'AI provider rate limit reached. Please try again shortly.'
         );
       }
 
       console.error(
-        '[ai] Gemini upstream failure:',
+        `[ai] Gemini upstream failure after ${elapsed}ms:`,
         err instanceof Error ? err.message : 'Unknown error'
       );
       throw ApiError.badGateway('AI provider failed to generate an analysis. Please try again.');
