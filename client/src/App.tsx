@@ -8,11 +8,10 @@ import { RequireAuth } from '@/components/shared/RequireAuth';
 import Landing from '@/pages/Landing';
 import Login from '@/pages/Login';
 import Signup from '@/pages/Signup';
+import Analyze from '@/pages/Analyze';
+import History from '@/pages/History';
+import HistoryDetail from '@/pages/HistoryDetail';
 import NotFound from '@/pages/NotFound';
-
-function PlaceholderAnalyze() {
-  return <div className="py-36 px-6 max-w-[1400px] mx-auto">Analyze workspace</div>;
-}
 
 export default function App() {
   return (
@@ -29,7 +28,9 @@ export default function App() {
               </Route>
 
               <Route element={<RequireAuth />}>
-                <Route path="/analyze" element={<PlaceholderAnalyze />} />
+                <Route path="/analyze" element={<Analyze />} />
+                <Route path="/history" element={<History />} />
+                <Route path="/history/:id" element={<HistoryDetail />} />
               </Route>
 
               <Route path="*" element={<NotFound />} />
